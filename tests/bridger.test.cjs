@@ -114,13 +114,11 @@ for (const host of ['e-hentai.org', 'exhentai.org']) {
 
   for (const [sourcePath, expectedPath] of [
     ['/g/4263226/4c2ab5ac26/', '/gallery'],
-    ['/g/arbitrary-value', '/gallery'],
-    ['/g/', '/gallery'],
     ['/?f_search=landscape&page=2', '/'],
     ['/uploader/Example', '/'],
-    ['/s/abcd/4263226-1', '/'],
+    ['/s/abcd/4263226-1', '/image'],
+    ['/?f_search=other%3A%22ai+generated%24%22&f_cats=2&next=4263226', '/'],
     ['/tag/landscape', '/'],
-    ['/g', '/'],
   ]) {
     test(`${host}${sourcePath}: opens the matching Gallery Lens route with the complete source URL`, () => {
       const sourceUrl = `https://${host}${sourcePath}`;
@@ -141,6 +139,14 @@ for (const host of ['e-hentai.org', 'exhentai.org']) {
     });
   }
 }
+
+test('pages without a matching Gallery Lens route open the homepage', () => {
+  for (const path of ['/g/arbitrary-value', '/g/', '/g', '/favorites.php', '/#part']) {
+    const bridger = loadBridger(`https://e-hentai.org${path}`);
+    bridger.button.dispatchEvent(new Event('click'));
+    assert.equal(bridger.opened[0][0], 'https://e-gallery.bugstack.top/');
+  }
+});
 
 test('the supplied gallery example is encoded exactly once', () => {
   const bridger = loadBridger('https://exhentai.org/g/4263226/4c2ab5ac26/');

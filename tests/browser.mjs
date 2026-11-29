@@ -49,7 +49,8 @@ try {
     ['https://e-hentai.org/g/4263226/4c2ab5ac26/?p=2', '/gallery', 'Space'],
     ['https://e-hentai.org/?f_search=%E4%B8%AD%E6%96%87+a%2Bb%25&f_cats=0&page=2#part', '/', null],
     ['https://exhentai.org/uploader/Example', '/', null],
-    ['https://exhentai.org/s/abcd/4263226-1', '/', null],
+    ['https://exhentai.org/?f_search=other%3A%22ai+generated%24%22&f_cats=2&next=4263226', '/', null],
+    ['https://exhentai.org/s/abcd/4263226-1', '/image', null],
   ]) {
     await page.goto(source);
     await page.mouse.move(0, 0);
@@ -119,6 +120,13 @@ try {
     'https://exhentai.org:8443/', 'https://e-gallery.bugstack.top/',
   ]) {
     await page.goto(source);
+    // Edge can upgrade the HTTP fixture to HTTPS before the extension sees the page.
+    if (source.startsWith('http:') && new URL(page.url()).protocol === 'https:') {
+      assert.equal(new URL(page.url()).hostname, 'e-hentai.org');
+      await page.getByRole('button', {name: '在 Gallery Lens 中打开'}).waitFor();
+      check(`Browser-upgraded HTTPS injection: ${source}`);
+      continue;
+    }
     assert.equal(await page.locator('#gallery-lens-bridger').count(), 0);
     check(`No injection: ${source}`);
   }

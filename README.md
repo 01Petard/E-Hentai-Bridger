@@ -38,7 +38,7 @@ E-Hentai Bridger 围绕 E-Hentai / ExHentai 的实际使用场景，为源站页
 ### Gallery Lens 快捷入口
 
 - 在 E-Hentai / ExHentai 页面右上角显示项目图标快捷按钮。
-- 画廊页跳转到 Gallery Lens 详情页，其他页面传入 Gallery Lens 首页。
+- 按源站页面打开 Gallery Lens 的画廊详情、单图或搜索结果。
 - 完整保留当前源站 URL，包括搜索条件与分页参数。
 - 在新标签页打开目标，保留当前页面；支持 Tab、Enter 与空格操作。
 
@@ -81,14 +81,16 @@ pnpm run verify
 | 源站页面 | 按钮行为 |
 | --- | --- |
 | 两个源站的纯首页 | 直接打开 `https://e-gallery.bugstack.top/` |
-| 路径以 `/g/` 开头 | 打开 `https://e-gallery.bugstack.top/gallery?url=...` |
-| 搜索、上传者及其他页面 | 打开 `https://e-gallery.bugstack.top/?url=...` |
+| 画廊详情 | 打开 `https://e-gallery.bugstack.top/gallery?url=...` |
+| 单张图片 | 打开 `https://e-gallery.bugstack.top/image?url=...` |
+| 搜索、标签或上传者结果页 | 打开 `https://e-gallery.bugstack.top/?url=...` |
+| 其他页面 | 打开 Gallery Lens 首页 |
 
 带搜索参数的首页可以跳转。完整源站 URL 通过 `encodeURIComponent` 编码一次，不切换 E-Hentai / ExHentai 域名。
 
 快捷入口根据当前地址生成链接；结果增强读取当前页已有的结果节点。扩展不读取或传递 Cookie、账号信息，不包含后台服务或浏览器工具栏面板。`storage` 权限仅用于保存增强开关，不保存搜索记录或画廊数据。
 
-**接收端限制：**计划阶段核对的 Gallery Lens 首页只接收上传者形式的 `url` 参数，普通搜索地址可能不会自动恢复查询。扩展仍会完整传递约定链接；接收端适配另行处理。
+使用已支持智能跳转的 Gallery Lens 版本，搜索框会恢复原关键词，结果会按源站的筛选和分页条件重新查询。详情和单图按传入的域名打开。
 
 ## 目录结构
 

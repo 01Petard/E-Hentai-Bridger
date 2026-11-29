@@ -1,3 +1,8 @@
+// [INPUT]: 读取 E-Hentai 或 ExHentai 顶层页面的地址。
+// [OUTPUT]: 按源站页面类型打开 Gallery Lens，并传递完整地址。
+// [POS]: Bridger 注入的跳转按钮。
+// [PROTOCOL]: Update this header on change, then check AGENTS.md
+
 (() => {
   'use strict';
 
@@ -8,12 +13,12 @@
 
   function targetUrl(sourceUrl) {
     const url = new URL(sourceUrl);
-    if (!sourceOrigins.includes(url.origin)) return '';
-    if (sourceUrl === `${url.origin}/`) return 'https://e-gallery.bugstack.top/';
-    const baseUrl = url.pathname.startsWith('/g/')
-      ? 'https://e-gallery.bugstack.top/gallery?url='
-      : 'https://e-gallery.bugstack.top/?url=';
-    return baseUrl + encodeURIComponent(sourceUrl);
+    if (!sourceOrigins.includes(url.origin) || url.username || url.password) return '';
+    const destination = new URL('https://e-gallery.bugstack.top/');
+    if (/^\/g\/\d+\/[a-f0-9]+\/?$/i.test(url.pathname)) destination.pathname = '/gallery';
+    else if (/^\/s\/[a-f0-9]+\/\d+-\d+\/?$/i.test(url.pathname)) destination.pathname = '/image';
+    else if (!(url.pathname === '/' && url.search) && !/^\/(?:tag|uploader)\/[^/]+\/?$/.test(url.pathname)) return destination.href;
+    return destination.href + '?url=' + encodeURIComponent(sourceUrl);
   }
 
   const host = document.createElement('div');
