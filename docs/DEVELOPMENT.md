@@ -74,7 +74,7 @@ pnpm run test:browser
 
 测试在两个源站域名及其他对照域名下返回受控 HTML，检查真实注入、样式隔离、紧凑尺寸、默认半透明与悬停/键盘聚焦状态、首页跳转、新标签页 URL 和站点限制。**不访问真实源站内容，不验证账号、网络可达性或 Gallery Lens 接收端查询业务。**结果保存为 `results-chromium.json` 或 `results-edge.json`，截图保存为 `button-<标签>.png` 和 `button-idle-<标签>.png`；测试结束自动关闭浏览器并清理临时配置。
 
-结果增强复用 `doc/adapt-html/` 的三个 HTML 示例，使用固定的代表性源站样式和占位封面，隔离远程脚本、广告与内容图片。检查紧凑网格、无封面列表、标题悬浮／聚焦预览、长标签、原节点恢复、原站操作、两个源站共用偏好、存储失败、非 Extended、未知结构和 iframe；结果截图为 `results-grid/list/preview/dark/narrow-<标签>.png`。固定测试样式并非线上 `g.css` 快照，不替代登录源站上的手工兼容性检查。
+结果增强复用 `docs/adapt-html/` 的三个 HTML 示例，使用固定的代表性源站样式和占位封面，隔离远程脚本、广告与内容图片。检查紧凑网格、无封面列表、标题悬浮／聚焦预览、长标签、原节点恢复、原站操作、两个源站共用偏好、存储失败、非 Extended、未知结构和 iframe；结果截图为 `results-grid/list/preview/dark/narrow-<标签>.png`。固定测试样式并非线上 `g.css` 快照，不替代登录源站上的手工兼容性检查。
 
 ## 版本与打包
 

@@ -5,7 +5,7 @@
 | 手头的文件 | 浏览器应加载的目录 |
 | --- | --- |
 | 完整源码项目 | 执行构建后生成的 `dist/` |
-| `e-hentai-bridger-1.0.0.zip` | 解压后直接包含 `manifest.json` 的目录 |
+| `e-hentai-bridger-1.1.0.zip` | 解压后直接包含 `manifest.json` 的目录 |
 
 安装目录的完整结构如下：
 
@@ -29,7 +29,7 @@
 1. Chrome 打开 `chrome://extensions/`；Edge 打开 `edge://extensions/`。
 2. 开启「开发者模式」。
 3. 点击「加载已解压的扩展程序」或 Edge 的「加载解压缩的扩展」。
-4. 选择上述安装目录，确认列表中出现 **E-Hentai Bridger 1.0.0**。
+4. 选择上述安装目录，确认列表中出现 **E-Hentai Bridger 1.1.0**。
 5. 刷新已经打开的源站页面。
 
 ### 从源码生成安装目录

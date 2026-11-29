@@ -42,7 +42,7 @@ E-Hentai Bridger 围绕 E-Hentai / ExHentai 的实际使用场景，为源站页
 - 完整保留当前源站 URL，包括搜索条件与分页参数。
 - 在新标签页打开目标，保留当前页面；支持 Tab、Enter 与空格操作。
 
-当前版本 **1.0.0**。快捷入口的目标实例为 [Gallery Lens](https://e-gallery.bugstack.top/)。
+当前版本 **1.1.0**。快捷入口的目标实例为 [Gallery Lens](https://e-gallery.bugstack.top/)。
 
 ![image-20261021185056150](https://cdn.jsdelivr.net/gh/01Petard/imageURL@main/img/202610211850351.png)
 
@@ -72,7 +72,7 @@ pnpm run verify
 
 更新源码后重新构建，再在扩展管理页点击 E-Hentai Bridger 的「重新加载」，最后刷新源站页面。此前从项目根目录安装的版本，请移除旧条目并改为加载 `dist/`。
 
-详细步骤及常见问题见[安装与更新引导](doc/INSTALL.md)。
+详细步骤及常见问题见[安装与更新引导](docs/INSTALL.md)。
 
 ## 开始使用
 
@@ -111,7 +111,7 @@ E-hentai Bridger/
 │   ├── release.test.mjs       # 构建、发布校验和 ZIP 内容
 │   ├── browser.mjs            # 加载 dist 的浏览器验收
 │   └── results-browser.mjs    # 使用三个 HTML 示例验证结果增强
-├── doc/
+├── docs/
 │   ├── INSTALL.md             # 安装、更新、卸载与排错
 │   ├── DEVELOPMENT.md         # 环境、命令与开发流程
 │   └── verification.md        # 验证结果与边界
@@ -122,7 +122,7 @@ E-hentai Bridger/
 │   ├── results.css
 │   └── icons/                # 构建生成的 16 / 32 / 48 / 128px PNG
 ├── release/                  # 打包生成；ZIP 内直接包含运行文件
-│   └── e-hentai-bridger-1.0.0.zip
+│   └── e-hentai-bridger-1.1.0.zip
 ├── output/playwright/        # 浏览器验证结果与截图
 ├── .nvmrc                    # Node.js 24
 ├── package.json
@@ -151,4 +151,4 @@ pnpm exec playwright install chromium
 pnpm run test:browser
 ```
 
-完整环境准备、Edge 验证及版本更新流程见[开发引导](doc/DEVELOPMENT.md)。验证范围见[验证记录](doc/verification.md)。
+完整环境准备、Edge 验证及版本更新流程见[开发引导](docs/DEVELOPMENT.md)。验证范围见[验证记录](docs/verification.md)。
