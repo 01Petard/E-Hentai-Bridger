@@ -1,33 +1,16 @@
+<!--
+  [INPUT]: 沿用 Gallery Lens 的 G·L 标识配色和底板尺寸。
+  [OUTPUT]: 提供数码 E 与双向箭头组成的矢量标识。
+  [POS]: 构建脚本据此生成扩展和悬浮按钮图标。
+  [PROTOCOL]: Update this header on change, then check AGENTS.md
+-->
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64">
   <title>E-Hentai Bridger</title>
-  <desc>深绿渐变圆角底板与象牙白衬线 E，右下角为金色和珊瑚色交叠链环。</desc>
-  <defs>
-    <linearGradient id="tile" x1="10" y1="0" x2="54" y2="64" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#1b4540"/>
-      <stop offset=".5" stop-color="#10352f"/>
-      <stop offset="1" stop-color="#082823"/>
-    </linearGradient>
-    <linearGradient id="letter" x1="500" y1="1419" x2="1000" y2="0" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#f7faee"/>
-      <stop offset="1" stop-color="#e4efdd"/>
-    </linearGradient>
-    <linearGradient id="gold" x1="12" y1="2" x2="18" y2="16" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#ffe19a"/>
-      <stop offset="1" stop-color="#ffc46d"/>
-    </linearGradient>
-    <linearGradient id="coral" x1="14" y1="9" x2="6" y2="22" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#ffbd80"/>
-      <stop offset="1" stop-color="#ff9279"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="16" fill="url(#tile)"/>
-  <path d="M1327 1057H1251Q1222 1138 1151.0 1221.0Q1080 1304 1010 1319Q980 1326 926.5 1327.5Q873 1329 838 1329H632V781H778Q833 781 878.0 794.0Q923 807 960 844Q983 867 1006.5 925.0Q1030 983 1037 1026H1113V434H1037Q1031 476 1006.5 539.5Q982 603 960 627Q927 663 882.0 676.5Q837 690 778 690H632V281Q632 217 641.5 179.5Q651 142 677 122Q702 103 745.5 97.0Q789 91 864 91Q899 91 948.0 92.0Q997 93 1034 98Q1076 103 1112.5 113.0Q1149 123 1167 142Q1215 191 1275.0 291.5Q1335 392 1354 442H1427L1400 0H69V78Q97 80 145.0 86.0Q193 92 213 100Q251 116 264.0 140.5Q277 165 277 203V1204Q277 1240 266.0 1263.5Q255 1287 213 1306Q187 1318 140.0 1328.0Q93 1338 69 1341V1419H1327Z" transform="translate(11.8 43.5) scale(.021 -.021)" fill="url(#letter)"/>
-  <g id="symbol" transform="translate(33.26304 33.26304) scale(1.10255 1.10327)">
-    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" stroke="#0a2e28" stroke-width="4.6"/>
-      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" stroke="url(#gold)" stroke-width="3.2"/>
-      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" stroke="#0a2e28" stroke-width="4.6"/>
-      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" stroke="url(#coral)" stroke-width="3.2"/>
-    </g>
+  <desc>酒红色圆角底板配中红描边，浅粉数码 E 与双向箭头并排居中。</desc>
+  <rect x="1" y="1" width="62" height="62" rx="15" fill="#660611" stroke="#A64C5B" stroke-width="1.5"/>
+  <g fill="#F9DBE3">
+    <path d="M9 19.5h19v5H15v5h11v5H15v5h13v5H9Z"/>
+    <path d="M33 23h13v-6l10 8.5L46 34v-6H33Z"/>
+    <path d="M55 41H42v6l-10-8.5L42 30v6h13Z"/>
   </g>
 </svg>

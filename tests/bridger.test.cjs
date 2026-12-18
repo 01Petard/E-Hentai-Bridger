@@ -1,3 +1,7 @@
+// [INPUT]: 读取扩展清单与跳转脚本。
+// [OUTPUT]: 验证双向跳转与注入范围。
+// [POS]: 在模拟页面中执行内容脚本。
+// [PROTOCOL]: Update this header on change, then check AGENTS.md
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -7,7 +11,7 @@ const vm = require('node:vm');
 const projectRoot = path.resolve(__dirname, '..');
 
 // Only the DOM boundary and window.open are doubled; every case runs the real content script.
-function loadBridger(href, {inFrame = false} = {}) {
+function loadBridger(href, {inFrame = false, links = []} = {}) {
   const elements = [];
   class Element extends EventTarget {
     constructor(tagName) {
@@ -29,6 +33,7 @@ function loadBridger(href, {inFrame = false} = {}) {
   const body = new Element('body');
   const document = {
     body,
+    querySelectorAll: () => links,
     createElement(tagName) {
       const element = new Element(tagName);
       elements.push(element);
@@ -46,7 +51,7 @@ function loadBridger(href, {inFrame = false} = {}) {
   window.top = inFrame ? {} : window;
   window.self = window;
   const chrome = {runtime: {getURL: resource => `chrome-extension://bridger-test/${resource}`}};
-  const context = vm.createContext({document, window, URL, chrome});
+  const context = vm.createContext({document, window, URL, chrome, MutationObserver: class { observe() {} }});
   const source = fs.readFileSync(path.join(projectRoot, 'src/content/index.js'), 'utf8');
   const run = () => vm.runInContext(source, context, {filename: 'content.js'});
   run();
@@ -60,7 +65,7 @@ function loadBridger(href, {inFrame = false} = {}) {
   };
 }
 
-test('manifest restricts automatic injection to the two HTTPS source sites and the top frame', () => {
+test('manifest restricts automatic injection to source sites and Gallery Lens and the top frame', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(projectRoot, 'public/manifest.json'), 'utf8'));
   assert.equal(manifest.manifest_version, 3);
   assert.equal(manifest.name, 'E-Hentai Bridger');
@@ -70,7 +75,14 @@ test('manifest restricts automatic injection to the two HTTPS source sites and t
     '48': 'icons/48.png',
     '128': 'icons/128.png',
   });
-  assert.equal(manifest.content_scripts.length, 1);
+  assert.equal(manifest.content_scripts.length, 2);
+  assert.deepEqual(manifest.content_scripts[1], {
+    matches: ['https://e-gallery.bugstack.top/*', 'http://localhost/*', 'http://127.0.0.1/*'],
+    include_globs: ['https://e-gallery.bugstack.top/*', 'http://localhost:8765/*', 'http://127.0.0.1:8765/*'],
+    js: ['content.js'],
+    run_at: 'document_idle',
+    all_frames: false,
+  });
   const script = manifest.content_scripts[0];
   assert.deepEqual(script.matches, ['https://e-hentai.org/*', 'https://exhentai.org/*']);
   assert.equal(script.all_frames, false);
@@ -87,7 +99,7 @@ test('manifest restricts automatic injection to the two HTTPS source sites and t
   assert.equal(manifest.action, undefined);
   assert.deepEqual(manifest.web_accessible_resources, [{
     resources: ['icons/128.png'],
-    matches: ['https://e-hentai.org/*', 'https://exhentai.org/*'],
+    matches: ['https://e-hentai.org/*', 'https://exhentai.org/*', 'https://e-gallery.bugstack.top/*', 'http://localhost/*', 'http://127.0.0.1/*'],
   }]);
 });
 
@@ -168,7 +180,8 @@ for (const sourceUrl of [
   'http://e-hentai.org/g/1/abc/',
   'http://exhentai.org/',
   'https://example.com/',
-  'https://e-gallery.bugstack.top/',
+  'https://e-gallery.bugstack.top/image',
+  'http://localhost:8766/',
   'https://www.e-hentai.org/',
   'https://forums.e-hentai.org/',
   'https://e-hentai.org.evil.example/',
@@ -219,3 +232,19 @@ test('clicking after a URL change to another origin cannot open a tab', () => {
   bridger.button.dispatchEvent(new Event('click'));
   assert.equal(bridger.opened.length, 0);
 });
+
+for (const origin of ['https://e-gallery.bugstack.top', 'http://localhost:8765', 'http://127.0.0.1:8765']) {
+  for (const route of ['/', '/gallery']) {
+    test('返回源站 ' + origin + route, () => {
+      const link = {textContent: ' 返回源站 ', href: route === '/' ? 'https://e-hentai.org/' : 'https://e-hentai.org/g/1/abc/'};
+      const bridge = loadBridger(origin + route, {links: [link]});
+      assert.equal(bridge.button['aria-label'], '返回源站');
+      link.href = route === '/' ? 'https://exhentai.org/?f_search=a%20b' : 'https://e-hentai.org/g/1/abc/?p=2';
+      bridge.button.dispatchEvent(new Event('click'));
+      assert.deepEqual(bridge.opened, [[link.href, '_blank', 'noopener,noreferrer']]);
+      link.href = 'https://example.com/';
+      bridge.button.dispatchEvent(new Event('click'));
+      assert.equal(bridge.opened.length, 1);
+    });
+  }
+}

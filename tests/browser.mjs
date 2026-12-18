@@ -1,3 +1,7 @@
+// [INPUT]: 加载 dist 扩展与受控页面。
+// [OUTPUT]: 验证浏览器注入范围、双向跳转与跨标签页位置同步。
+// [POS]: Playwright 浏览器验证入口。
+// [PROTOCOL]: Update this header on change, then check AGENTS.md
 import assert from 'node:assert/strict';
 import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -59,7 +63,7 @@ try {
     assert.equal(await button.isEnabled(), true);
     const actualSource = page.url();
     const box = await button.boundingBox();
-    assert.ok(box && Math.abs(box.y - 16) < 1 && Math.abs(1280 - box.x - box.width - 16) < 1, '按钮距离顶部和右侧应为 16px');
+    assert.ok(box && Math.abs(box.y - 16) < 1 && Math.abs(1280 - box.x - box.width) < 1, '按钮默认贴右，距离顶部 16px');
     assert.equal(box.width, 36);
     assert.equal(box.height, 36);
     if (checks.length === 0) {
@@ -114,10 +118,30 @@ try {
     check(`Homepage: ${source}`);
   }
 
+  for (const url of ['https://e-gallery.bugstack.top/', 'http://localhost:8765/gallery', 'http://127.0.0.1:8765/']) {
+    const gallery = url.endsWith('/gallery');
+    const target = gallery ? 'https://exhentai.org/g/1/abc/?p=2' : 'https://e-hentai.org/?f_search=test';
+    await page.goto(gallery ? url + '?url=' + encodeURIComponent(target) : url);
+    const button = page.getByRole('button', {name: '返回源站'});
+    await button.waitFor({timeout: 3000});
+    if (!gallery) {
+      await page.evaluate(requestUrl => {
+        history.replaceState({gallerySearchSession: {requestUrl}}, '');
+        document.body.insertAdjacentHTML('beforeend', '<header class="source-navigation-header"><a class="brand" href="https://exhentai.org/">主页</a></header>');
+      }, target);
+    }
+    const opened = context.waitForEvent('page', {timeout: 3000});
+    await button.click({timeout: 3000});
+    const popup = await opened;
+    await popup.waitForURL(target, {timeout: 3000});
+    await popup.close();
+    check(`返回源站 ${url}`);
+  }
+
   for (const source of [
     'https://example.com/', 'https://www.e-hentai.org/',
     'https://e-hentai.org.evil.example/', 'http://e-hentai.org/',
-    'https://exhentai.org:8443/', 'https://e-gallery.bugstack.top/',
+    'https://exhentai.org:8443/', 'https://e-gallery.bugstack.top/image', 'http://localhost:8766/',
   ]) {
     await page.goto(source);
     // Edge can upgrade the HTTP fixture to HTTPS before the extension sees the page.
@@ -130,6 +154,44 @@ try {
     assert.equal(await page.locator('#gallery-lens-bridger').count(), 0);
     check(`No injection: ${source}`);
   }
+  await page.goto('https://e-hentai.org/');
+  const floating = page.locator('#gallery-lens-bridger button');
+  const fetcher = await context.newPage();
+  await fetcher.goto('http://localhost:8765/');
+  await fetcher.evaluate(() => document.body.insertAdjacentHTML('beforeend',
+    '<header class="source-navigation-header"><nav class="header-actions"><a href="https://e-hentai.org/">返回源站</a></nav></header>'));
+  const waitForTop = (tab, y) => tab.waitForFunction(top =>
+    document.querySelector('#gallery-lens-bridger')?.getBoundingClientRect().top === top, y, {timeout: 3000});
+  await waitForTop(fetcher, 16);
+  const pagesBefore = context.pages().length;
+  await page.mouse.move(1262, 34);
+  await page.mouse.down();
+  await page.mouse.move(900, 400, {steps: 6});
+  await page.mouse.up();
+  const middle = await floating.boundingBox();
+  assert.equal(middle.x, 1244);
+  assert.equal(middle.y, 382);
+  assert.equal(context.pages().length, pagesBefore);
+  await waitForTop(fetcher, 382);
+  await fetcher.mouse.move(1262, 400);
+  await fetcher.mouse.down();
+  await fetcher.mouse.move(1262, 209, {steps: 5});
+  await fetcher.mouse.up();
+  await waitForTop(page, 191);
+  const afterDrag = context.waitForEvent('page', {timeout: 3000});
+  await fetcher.locator('#gallery-lens-bridger button').click({timeout: 3000});
+  const sourceTab = await afterDrag;
+  await sourceTab.waitForURL('https://e-hentai.org/', {timeout: 3000});
+  await sourceTab.close();
+  check('拖动后首次点击仍可返回源站');
+  await fetcher.close();
+  check('源站和本地 Fetcher 已打开的标签页双向同步唯一位置，无需刷新');
+  await page.setViewportSize({width: 1280, height: 600});
+  assert.equal((await floating.boundingBox()).y, 141);
+  await page.goto('https://e-gallery.bugstack.top/gallery');
+  await waitForTop(page, 141);
+  await page.setViewportSize({width: 1280, height: 800});
+  check('右侧拖动不跳转，窗口缩放与跨站访问保留相对高度');
   await verifyResults({context, page, extensionId: id, root, output, label, check});
   await context.unroute(fixtureUrls);
   await page.goto(`chrome-extension://${id}/icons/128.png`);

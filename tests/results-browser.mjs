@@ -1,3 +1,7 @@
+// [INPUT]: 读取 docs/adapt-html 中的源站页面。
+// [OUTPUT]: 验证结果列表布局和交互。
+// [POS]: browser.mjs 调用的源站回归检查。
+// [PROTOCOL]: Update this header on change, then check AGENTS.md
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -6,7 +10,7 @@ export async function verifyResults({context, page, extensionId, root, output, l
   const sourceCss = await readFile(join(root, 'tests/fixtures/source-results.css'), 'utf8');
   const examples = await Promise.all([
     'f_search查询参数的响应页面.html', 'tag路径参数的响应页面.html', 'uploader路径参数页面.html',
-  ].map(name => readFile(join(root, 'doc/adapt-html', name), 'utf8')));
+  ].map(name => readFile(join(root, 'docs/adapt-html', name), 'utf8')));
   const documents = new Map([
     ['https://e-hentai.org/?f_search=parody%3Acyberpunk%24', examples[0]],
     ['https://e-hentai.org/tag/parody:cyberpunk', examples[1]],

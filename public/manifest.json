@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "E-Hentai Bridger",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "增强 E-Hentai / ExHentai 的浏览体验，提供轻量的页面增强与快捷操作。",
   "permissions": ["storage"],
   "icons": {
@@ -13,7 +13,7 @@
   "web_accessible_resources": [
     {
       "resources": ["icons/128.png"],
-      "matches": ["https://e-hentai.org/*", "https://exhentai.org/*"]
+      "matches": ["https://e-hentai.org/*", "https://exhentai.org/*", "https://e-gallery.bugstack.top/*", "http://localhost/*", "http://127.0.0.1/*"]
     }
   ],
   "content_scripts": [
@@ -24,6 +24,23 @@
       ],
       "js": ["content.js", "results.js"],
       "css": ["results.css"],
+      "run_at": "document_idle",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "https://e-gallery.bugstack.top/*",
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ],
+      "include_globs": [
+        "https://e-gallery.bugstack.top/*",
+        "http://localhost:8765/*",
+        "http://127.0.0.1:8765/*"
+      ],
+      "js": [
+        "content.js"
+      ],
       "run_at": "document_idle",
       "all_frames": false
     }

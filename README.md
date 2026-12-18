@@ -19,7 +19,7 @@
 
 E-Hentai Bridger 围绕 E-Hentai / ExHentai 的实际使用场景，为源站页面提供轻量的体验增强与快捷操作，减少浏览中的重复步骤，让常用操作更顺手。
 
-目前提供 Extended 查询结果浏览增强和 Gallery Lens 快捷跳转，两项功能独立工作。
+目前提供 Extended 查询结果浏览增强和 Gallery Lens 双向跳转，两项功能独立工作。
 
 ## 当前功能
 
@@ -33,16 +33,16 @@ E-Hentai Bridger 围绕 E-Hentai / ExHentai 的实际使用场景，为源站页
 
 控件优先放在搜索区右侧、原站显示模式下拉框上方，不占用结果区域的独立整行；右侧空间不足时，收为分页上方的紧凑一行。
 
-仅增强 Extended 结果，不自动切换源站显示模式；无结果或无法识别的结构保持原样。首版在完整页面加载时初始化
+仅增强 Extended 结果，不自动切换源站显示模式；无结果或无法识别的结构保持原样。扩展在完整页面加载时初始化。
 
 ### Gallery Lens 快捷入口
 
-- 在 E-Hentai / ExHentai 页面右上角显示项目图标快捷按钮。
+- 在 E-Hentai / ExHentai 页面右侧显示项目图标快捷按钮。
 - 按源站页面打开 Gallery Lens 的画廊详情、单图或搜索结果。
 - 完整保留当前源站 URL，包括搜索条件与分页参数。
 - 在新标签页打开目标，保留当前页面；支持 Tab、Enter 与空格操作。
 
-当前版本 **1.1.0**。快捷入口的目标实例为 [Gallery Lens](https://e-gallery.bugstack.top/)。
+当前版本 **1.2.0**。快捷入口的目标实例为 [Gallery Lens](https://e-gallery.bugstack.top/)。
 
 ![image-20261021185056150](https://cdn.jsdelivr.net/gh/01Petard/imageURL@main/img/202610211850351.png)
 
@@ -76,7 +76,7 @@ pnpm run verify
 
 ## 开始使用
 
-扩展只在 `https://e-hentai.org/*` 和 `https://exhentai.org/*` 的顶层页面工作。图标按钮固定在右上角，距顶部、右侧各 16px，尺寸为 36×36px；默认半透明，悬停或通过键盘聚焦时恢复不透明，悬停提示保留完整用途说明。
+扩展在两个源站和 Gallery Lens（线上及本地开发端口 8765）的顶层页面提供快捷入口。在 Gallery Lens 搜索页和画廊页点击按钮可返回源站。按钮尺寸为 36×36px，贴靠右边缘。按住按钮上下拖动可调整高度，同一浏览器配置下所有站点共用一个相对高度。松手后，已打开的标签页同步更新。默认半透明，悬停或通过键盘聚焦时恢复不透明，悬停提示保留完整用途说明。
 
 | 源站页面 | 按钮行为 |
 | --- | --- |
@@ -88,7 +88,7 @@ pnpm run verify
 
 带搜索参数的首页可以跳转。完整源站 URL 通过 `encodeURIComponent` 编码一次，不切换 E-Hentai / ExHentai 域名。
 
-快捷入口根据当前地址生成链接；结果增强读取当前页已有的结果节点。扩展不读取或传递 Cookie、账号信息，不包含后台服务或浏览器工具栏面板。`storage` 权限仅用于保存增强开关，不保存搜索记录或画廊数据。
+点击快捷入口时，Gallery Lens 会收到支持页面的源站网址，其中可包含搜索词、分页和画廊标识。详见[隐私政策](PRIVACY.md)。结果增强读取当前页已有的结果节点。扩展不读取或传递 Cookie、账号信息，不包含后台服务或浏览器工具栏面板。`storage` 权限用于保存增强开关和按钮位置，不保存搜索记录或画廊数据。
 
 使用已支持智能跳转的 Gallery Lens 版本，搜索框会恢复原关键词，结果会按源站的筛选和分页条件重新查询。详情和单图按传入的域名打开。
 
@@ -122,7 +122,7 @@ E-hentai Bridger/
 │   ├── results.css
 │   └── icons/                # 构建生成的 16 / 32 / 48 / 128px PNG
 ├── release/                  # 打包生成；ZIP 内直接包含运行文件
-│   └── e-hentai-bridger-1.1.0.zip
+│   └── e-hentai-bridger-1.2.0.zip
 ├── output/playwright/        # 浏览器验证结果与截图
 ├── .nvmrc                    # Node.js 24
 ├── package.json
